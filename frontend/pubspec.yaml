@@ -1,0 +1,40 @@
+name: food_order_frontend
+description: QR Code Based Restaurant Ordering System - Flutter Web
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # HTTP Client
+  http: ^1.1.0
+  
+  # QR Code Scanner for Web
+  qr_code_scanner: ^1.0.1
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # Routing
+  go_router: ^13.0.0
+  
+  # UI Components
+  cupertino_icons: ^1.0.2
+  
+  # Image Handling
+  cached_network_image: ^3.3.1
+  
+  # Toast Messages
+  fluttertoast: ^8.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true

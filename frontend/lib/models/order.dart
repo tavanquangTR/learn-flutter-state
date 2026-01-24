@@ -6,6 +6,7 @@ class Order {
   final String? customerNote;
   final List<OrderItemDetail> items;
   final DateTime createdAt;
+  final String tableNumber;
 
   Order({
     required this.id,
@@ -15,6 +16,7 @@ class Order {
     this.customerNote,
     required this.items,
     required this.createdAt,
+    required this.tableNumber,
   });
 
   factory Order.fromJson(Map<String, dynamic> json) {
@@ -28,6 +30,7 @@ class Order {
           .map((item) => OrderItemDetail.fromJson(item))
           .toList(),
       createdAt: DateTime.parse(json['createdAt']),
+      tableNumber: json['table']['tableNumber'],
     );
   }
 }

@@ -5,6 +5,8 @@ import 'screens/home_screen.dart';
 import 'screens/menu_screen.dart';
 import 'screens/cart_screen.dart';
 import 'screens/order_confirmation_screen.dart';
+import 'screens/admin_login_screen.dart';
+import 'screens/admin_dashboard_screen.dart';
 import 'providers/cart_provider.dart';
 import 'providers/order_provider.dart';
 
@@ -61,6 +63,17 @@ final GoRouter _router = GoRouter(
       builder: (context, state) {
         final orderId = state.pathParameters['orderId']!;
         return OrderConfirmationScreen(orderId: orderId);
+      },
+    ),
+    GoRoute(
+      path: '/admin/login',
+      builder: (context, state) => const AdminLoginScreen(),
+    ),
+    GoRoute(
+      path: '/admin/dashboard',
+      builder: (context, state) {
+        final token = state.extra as String? ?? '';
+        return AdminDashboardScreen(adminToken: token);
       },
     ),
   ],

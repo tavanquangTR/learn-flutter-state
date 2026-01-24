@@ -32,9 +32,26 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   Future<void> _initializeSession() async {
+    final cartProvider = Provider.of<CartProvider>(context, listen: false);
+
+    // まず保存されたセッション情報を確認
+    final hasStoredSession = await cartProvider.loadSessionInfo();
+
     // Check if tableId is provided (direct URL access for development)
     if (widget.tableId != null) {
+      // セッション情報が既に存在し、同じテーブルIDの場合は再利用
+      if (hasStoredSession && cartProvider.tableId == widget.tableId) {
+        await _loadMenuItems();
+        return;
+      }
+      // 異なるテーブルIDの場合は新しいセッションを作成
       await _initSessionByTableId(widget.tableId!);
+      return;
+    }
+
+    // セッション情報が存在する場合は再利用
+    if (hasStoredSession) {
+      await _loadMenuItems();
       return;
     }
 
@@ -52,8 +69,7 @@ class _MenuScreenState extends State<MenuScreen> {
       final result = await _tableService.validateQrCode(widget.qrToken!);
 
       if (result['valid'] == true) {
-        final cartProvider = Provider.of<CartProvider>(context, listen: false);
-        cartProvider.setSessionInfo(
+        await cartProvider.setSessionInfo(
           result['sessionToken'],
           result['tableId'],
           result['tableNumber'],
@@ -77,7 +93,7 @@ class _MenuScreenState extends State<MenuScreen> {
 
       if (result['valid'] == true) {
         final cartProvider = Provider.of<CartProvider>(context, listen: false);
-        cartProvider.setSessionInfo(
+        await cartProvider.setSessionInfo(
           result['sessionToken'],
           result['tableId'],
           result['tableNumber'],
@@ -155,6 +171,13 @@ class _MenuScreenState extends State<MenuScreen> {
                     builder: (context) => MyOrdersScreen(
                       sessionToken: cartProvider.sessionToken!,
                     ),
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('セッション情報が見つかりません'),
+                    backgroundColor: Colors.red,
                   ),
                 );
               }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../config/api_config.dart';
@@ -48,11 +49,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
       if (response.statusCode == 200 && data['success'] == true) {
         if (!mounted) return;
-        Navigator.pushReplacementNamed(
-          context,
-          '/admin/dashboard',
-          arguments: data['token'],
-        );
+        context.go('/admin/dashboard', extra: data['token']);
       } else {
         setState(() {
           _error = data['message'] ?? 'ログインに失敗しました';
@@ -172,7 +169,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.error_outline, color: Colors.red),
+                              const Icon(Icons.error_outline,
+                                  color: Colors.red),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -198,7 +196,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Text(
                                 'ログイン',
@@ -218,7 +217,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.info_outline, 
+                                Icon(Icons.info_outline,
                                     color: Colors.blue, size: 20),
                                 SizedBox(width: 8),
                                 Text(

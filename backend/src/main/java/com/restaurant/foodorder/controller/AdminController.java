@@ -69,7 +69,7 @@ public class AdminController {
     @GetMapping("/statistics")
     public ResponseEntity<Map<String, Object>> getStatistics() {
         List<Order> allOrders = orderService.getAllOrders();
-        
+
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalOrders", allOrders.size());
         stats.put("pendingOrders", allOrders.stream()
@@ -82,7 +82,7 @@ public class AdminController {
                 .filter(o -> o.getStatus() == Order.OrderStatus.READY).count());
         stats.put("deliveredOrders", allOrders.stream()
                 .filter(o -> o.getStatus() == Order.OrderStatus.DELIVERED).count());
-        
+
         return ResponseEntity.ok(stats);
     }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/order_provider.dart';
+import '../providers/cart_provider.dart';
+import 'my_orders_screen.dart';
 import 'dart:async';
 
 class OrderConfirmationScreen extends StatefulWidget {
@@ -253,7 +255,8 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                           _getStatusDescription(order.status),
                           style: TextStyle(
                             fontSize: 14,
-                            color: _getStatusColor(order.status).withOpacity(0.8),
+                            color:
+                                _getStatusColor(order.status).withOpacity(0.8),
                           ),
                         ),
                       ],
@@ -266,16 +269,61 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
           const SizedBox(height: 32),
 
           // Action Buttons
-          ElevatedButton(
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    final cartProvider =
+                        Provider.of<CartProvider>(context, listen: false);
+                    if (cartProvider.sessionToken != null) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MyOrdersScreen(
+                            sessionToken: cartProvider.sessionToken!,
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.receipt_long),
+                  label: const Text('注文履歴'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    final cartProvider =
+                        Provider.of<CartProvider>(context, listen: false);
+                    if (cartProvider.tableId != null) {
+                      context.go('/order?tableId=${cartProvider.tableId}');
+                    } else {
+                      context.go('/');
+                    }
+                  },
+                  icon: const Icon(Icons.restaurant_menu),
+                  label: const Text('追加注文'),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
             onPressed: () {
               context.go('/');
             },
-            style: ElevatedButton.styleFrom(
+            icon: const Icon(Icons.home),
+            label: const Text('ホームに戻る'),
+            style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
-            child: const Text(
-              '閉じる',
-              style: TextStyle(fontSize: 18),
             ),
           ),
         ],

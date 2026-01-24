@@ -45,13 +45,13 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
         });
       } else {
         setState(() {
-          _error = 'Failed to load orders';
+          _error = '注文履歴の取得に失敗しました (${response.statusCode})\n${response.body}';
           _isLoading = false;
         });
       }
     } catch (e) {
       setState(() {
-        _error = 'Error: $e';
+        _error = 'エラー: $e';
         _isLoading = false;
       });
     }
@@ -134,7 +134,8 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                      const Icon(Icons.error_outline,
+                          size: 64, color: Colors.red),
                       const SizedBox(height: 16),
                       Text(_error!),
                       const SizedBox(height: 16),
@@ -166,7 +167,8 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                           const SizedBox(height: 32),
                           ElevatedButton.icon(
                             onPressed: () {
-                              context.go('/order?tableId=1'); // TODO: 適切なテーブルIDを使用
+                              context
+                                  .go('/order?tableId=1'); // TODO: 適切なテーブルIDを使用
                             },
                             icon: const Icon(Icons.restaurant_menu),
                             label: const Text('メニューを見る'),
@@ -218,7 +220,8 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: statusColor.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(20),
@@ -242,7 +245,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              
+
               // Items summary
               ...order.items.take(3).map((item) => Padding(
                     padding: const EdgeInsets.only(bottom: 4),
@@ -266,7 +269,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       ],
                     ),
                   )),
-              
+
               if (order.items.length > 3)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -279,9 +282,9 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                     ),
                   ),
                 ),
-              
+
               const Divider(height: 20),
-              
+
               // Footer
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

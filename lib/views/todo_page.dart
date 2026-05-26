@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:todo_set_state/models/todo.dart';
 import 'package:todo_set_state/modelviews/todo_notifier.dart';
 
-class TodoPage extends StatefulWidget {
+class TodoPage extends ConsumerStatefulWidget {
   TodoPage({super.key});
 
   @override
-  State<TodoPage> createState() => _TodoPageState();
+  ConsumerState<TodoPage> createState() {
+    return _TodoPageState();
+  }
 }
 
-class _TodoPageState extends State<TodoPage> {
+class _TodoPageState extends ConsumerState<TodoPage> {
   final _titleController = TextEditingController();
-
   final _descriptionController = TextEditingController();
 
   @override
@@ -24,9 +25,7 @@ class _TodoPageState extends State<TodoPage> {
 
   @override
   Widget build(BuildContext context) {
-    final notifier = context.watch<TodoNotifier>();
-    final _todos = notifier.todos;
-
+    final _todos = ref.watch(todoProvider);
     void _clear() {
       _titleController.clear();
       _descriptionController.clear();
@@ -44,12 +43,14 @@ class _TodoPageState extends State<TodoPage> {
           ElevatedButton(
             onPressed: () {
               if (_titleController.text.isNotEmpty) {
-                notifier.addTodo(
-                  Todo(
-                    title: _titleController.text,
-                    description: _descriptionController.text,
-                  ),
-                );
+                ref
+                    .read(todoProvider.notifier)
+                    .addTodo(
+                      Todo(
+                        title: _titleController.text,
+                        description: _descriptionController.text,
+                      ),
+                    );
                 _clear();
               }
             },
@@ -70,7 +71,7 @@ class _TodoPageState extends State<TodoPage> {
                   subtitle: Text(_todos[index].description),
                   leading: IconButton(
                     onPressed: () {
-                      notifier.toggle(_todos[index]);
+                      ref.read(todoProvider.notifier).toggle(_todos[index]);
                     },
                     icon: _todos[index].isCompleted
                         ? Icon((Icons.check_box))
@@ -78,7 +79,7 @@ class _TodoPageState extends State<TodoPage> {
                   ),
                   trailing: IconButton(
                     onPressed: () {
-                      notifier.delete(index);
+                      ref.read(todoProvider.notifier).delete(index);
                     },
                     icon: Icon(Icons.delete),
                   ),

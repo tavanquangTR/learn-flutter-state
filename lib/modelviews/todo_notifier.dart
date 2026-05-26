@@ -1,30 +1,42 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:todo_set_state/models/todo.dart';
 
-class TodoNotifier extends ChangeNotifier {
+final todoProvider = NotifierProvider<TodoNotifier, List<Todo>>(
+  TodoNotifier.new,
+);
+
+class TodoNotifier extends Notifier<List<Todo>> {
   final List<Todo> _todos = [];
   List<Todo> get todos => _todos;
 
+  @override
+  List<Todo> build() {
+    return [];
+  }
+
   void addTodo(Todo todo) {
-    _todos.add(todo);
-    _sortTodo();
-    notifyListeners();
+    state = [...state, todo];
+    _sort();
   }
 
   void delete(int index) {
-    _todos.removeAt(index);
-    notifyListeners();
+    final list = [...state];
+    list.removeAt(index);
+    state = list;
   }
 
   void toggle(Todo todo) {
-    todo.isCompleted = !todo.isCompleted;
-    _sortTodo();
-    notifyListeners();
+    state = state.map((t) {
+      if (t == todo) return t..isCompleted = !t.isCompleted;
+      return t;
+    }).toList();
+    _sort();
   }
 
-  void _sortTodo() {
-    _todos.sort(
-      (a, b) => a.isCompleted.toString().compareTo(b.isCompleted.toString()),
-    );
+  void _sort() {
+    state = [...state]
+      ..sort(
+        (a, b) => a.isCompleted.toString().compareTo(b.isCompleted.toString()),
+      );
   }
 }

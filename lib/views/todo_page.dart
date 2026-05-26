@@ -1,52 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:todo_set_state/models/todo.dart';
+import 'package:todo_set_state/modelviews/todo_notifier.dart';
 
 class TodoPage extends StatefulWidget {
-  const TodoPage({super.key});
+  TodoPage({super.key});
+
   @override
   State<TodoPage> createState() => _TodoPageState();
 }
 
 class _TodoPageState extends State<TodoPage> {
-  final List<Todo> _todos = [];
   final _titleController = TextEditingController();
+
   final _descriptionController = TextEditingController();
 
-  void _addTodo(Todo todo) {
-    setState(() {
-      _todos.add(todo);
-      print(_todos);
-      _sortTodos();
-    });
-  }
-
-  void _delete(int index) {
-    setState(() {
-      _todos.removeAt(index);
-      _sortTodos();
-    });
-  }
-
-  void _onOffTogger(Todo todo) {
-    setState(() {
-      todo.isCompleted = !todo.isCompleted;
-      _sortTodos();
-    });
-  }
-
-  void _clear() {
-    _titleController.clear();
-    _descriptionController.clear();
-  }
-
-  void _sortTodos() {
-    _todos.sort(
-      (a, b) => a.isCompleted.toString().compareTo(b.isCompleted.toString()),
-    );
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final notifier = context.watch<TodoNotifier>();
+    final _todos = notifier.todos;
+
+    void _clear() {
+      _titleController.clear();
+      _descriptionController.clear();
+    }
+
     return Scaffold(
       body: Column(
         children: [
@@ -59,7 +44,7 @@ class _TodoPageState extends State<TodoPage> {
           ElevatedButton(
             onPressed: () {
               if (_titleController.text.isNotEmpty) {
-                _addTodo(
+                notifier.addTodo(
                   Todo(
                     title: _titleController.text,
                     description: _descriptionController.text,
@@ -85,7 +70,7 @@ class _TodoPageState extends State<TodoPage> {
                   subtitle: Text(_todos[index].description),
                   leading: IconButton(
                     onPressed: () {
-                      _onOffTogger(_todos[index]);
+                      notifier.toggle(_todos[index]);
                     },
                     icon: _todos[index].isCompleted
                         ? Icon((Icons.check_box))
@@ -93,7 +78,7 @@ class _TodoPageState extends State<TodoPage> {
                   ),
                   trailing: IconButton(
                     onPressed: () {
-                      _delete(index);
+                      notifier.delete(index);
                     },
                     icon: Icon(Icons.delete),
                   ),
